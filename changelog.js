@@ -3,6 +3,16 @@
    z Zaruok-App. Każde wydanie powinno mieć własny wpis.
    ========================================================================== */
 export const CHANGELOG = Object.freeze({
+  '1.5.28': Object.freeze({
+    intro: 'ŻARŁOK 1.5.28 — poprawka migracji dawki zakwasu.',
+    items: [
+      'Naprawiono migrację, która błędnie dzieliła wpisany procent zakwasu macierzystego przez 4.',
+      'Wpisane 0,65% pozostaje 0,65% całkowitej mąki.',
+      'Przywrócono poprawny bilans dokarmienia 1:1:2: zakwas macierzysty, świeża mąka i podwójna ilość wody.',
+      'Zachowano obsługę przecinka dziesiętnego.'
+    ],
+    footer: 'Poprzednia wartość procentowa jest odzyskiwana podczas aktualizacji.'
+  }),
   '1.5.27': Object.freeze({
     intro: 'ŻARŁOK 1.5.27 — przywrócona dawna definicja procentu zakwasu.',
     items: [
