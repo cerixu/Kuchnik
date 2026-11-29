@@ -356,7 +356,7 @@ function pizzaCalculator() {
   }
 
   function syncParameterControls() {
-    ['hydration', 'salt', 'oil', 'yeast'].forEach((key) => {
+    ['hydration', 'salt', 'oil', 'yeast', 'starterPct'].forEach((key) => {
       const control = parameterControls[key];
       // Nie nadpisuj aktywnego pola podczas wpisywania separatora dziesiętnego.
       if (control && document.activeElement !== control) {
@@ -388,7 +388,7 @@ function pizzaCalculator() {
   }
 
   function setParameterValue(key, value) {
-    st[key] = value;
+    st[key] = key === 'starterPct' && value != null ? Math.min(1, Math.max(0, Number(value) || 0)) : value;
     if (key === 'starterPct') st.starterWaterGrams = null;
     if (st.calcMode === 'auto') st.calcMode = 'hybrid';
     if (st.calcMode === 'hybrid') st.autoOverrides[key] = true;
