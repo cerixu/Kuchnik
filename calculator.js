@@ -135,9 +135,8 @@ const nonNegativeNumber = (value) => {
  * Obliczenia od ilości mąki. Zakwas macierzysty (100% hydracji) jest
  * dokarmiany w proporcji wagowej 1:1:2; jego mąka i woda wliczają się
  * do docelowej hydracji i całkowitej masy ciasta.
- * starter = procent AKTYWNEGO zakwasu 1:1:2 względem całkowitej mąki.
- * Przy zakwasie macierzystym 100% hydracji i dokarmieniu 1:1:2:
- * aktywny zakwas ma 166,7% hydracji; jego mąka i woda są bilansowane osobno.
+ * starter = procent masy zakwasu macierzystego (100% hydracji) względem całkowitej mąki.
+ * Dokarmienie 1:1:2 daje łącznie 4 części gotowego, aktywnego zakwasu.
  */
 /**
  * Pełny bilans piekarski. flour/water oznaczają wartości CAŁKOWITE receptury,
