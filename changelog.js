@@ -3,6 +3,16 @@
    z Zaruok-App. Każde wydanie powinno mieć własny wpis.
    ========================================================================== */
 export const CHANGELOG = Object.freeze({
+  '1.5.27': Object.freeze({
+    intro: 'ŻARŁOK 1.5.27 — przywrócona dawna definicja procentu zakwasu.',
+    items: [
+      'Procent oznacza ponownie masę zakwasu macierzystego 100% hydracji względem całkowitej mąki, z limitem 1%.',
+      'Dokarmienie jest liczone w proporcji zakwas macierzysty : świeża mąka : woda = 1:1:2.',
+      'Pole procentu zachowuje klawiaturę dziesiętną i przyjmuje przecinek lub kropkę bez przerywania wpisywania.',
+      'Ustawienia z poprzedniej definicji aktywnego levainu są przeliczane do dawnej definicji z zachowaniem masy gotowego zakwasu.'
+    ],
+    footer: 'Przywrócono wcześniejszy sposób liczenia; poprawka separatora dziesiętnego pozostaje.'
+  }),
   '1.5.26': Object.freeze({
     intro: 'ŻARŁOK 1.5.26 — poprawione wpisywanie liczb dziesiętnych i bilans zakwasu.',
     items: [
