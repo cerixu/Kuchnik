@@ -903,7 +903,7 @@ function pizzaCalculator() {
         })),
         st.leavenType === 'starter'
           ? h('div', { class: 'stack' },
-            field('Aktywny zakwas (% całkowitej mąki)', starterPctInput),
+            field('Zakwas macierzysty (% całkowitej mąki)', starterPctInput),
             h('p', { class: 'muted small' }, 'Wpisujesz procent zakwasu macierzystego o 100% hydracji względem całkowitej mąki (maks. 1%). Dokarmienie 1:1:2: na 1 część zakwasu macierzystego dodaj 1 część świeżej mąki i 2 części wody. Kalkulator rozdziela składniki do dzieży i dokarmienia, uwzględniając mąkę oraz wodę wniesione przez zakwas macierzysty.')
           : h('div', { class: 'row gap' },
             col(field('Rodzaj drożdży', selectEl(Object.entries(YEAST_TYPES).map(([key, value]) => [key, value.label]), st.yeastType, (value) => {
