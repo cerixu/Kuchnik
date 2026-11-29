@@ -96,7 +96,7 @@ function pizzaCalculator() {
   const { st, save, ready } = memo('pizza', {
     mode: 'balls', flour: 7500, flourType: 'pizzeria-blue', flourBlend: null,
     balls: 4, ballWeight: 250, hydration: 65, salt: 3, oil: 0, yeast: 0.2,
-    yeastType: 'fresh', leavenType: 'yeast', starterPct: 15, starterPctModel: 'active', starterWaterGrams: null, style: 'neapolitan', calcMode: 'hybrid', autoOverrides: {}, blendMode: 'auto', temp: 20, hours: 24,
+    yeastType: 'fresh', leavenType: 'yeast', starterPct: 0.65, starterPctModel: 'mother', starterWaterGrams: null, style: 'neapolitan', calcMode: 'hybrid', autoOverrides: {}, blendMode: 'auto', temp: 20, hours: 24,
     fermentationMode: 'single', roomHours: 7, roomTemp: 20, fridgeTemp: 4,
   });
   const out = h('div', { class: 'results' });
@@ -328,7 +328,7 @@ function pizzaCalculator() {
       ? Math.max(minHydration, Math.min(maxHydration, style.hydration))
       : Math.max(profile.hMin, Math.min(profile.hMax, style.hydration));
     const equivalentHours = Math.max(1, equivalentFermentationHours());
-    const starterPct = Math.max(8, Math.min(35, 360 / equivalentHours));
+    const starterPct = Number(st.starterPct) || 0;
     let yeast = Number(st.yeast) || 0;
     if (st.leavenType !== 'starter') {
       const base = yeastSuggestion(20, equivalentHours);
@@ -356,7 +356,7 @@ function pizzaCalculator() {
   }
 
   function syncParameterControls() {
-    ['hydration', 'salt', 'oil', 'yeast', 'starterPct'].forEach((key) => {
+    ['hydration', 'salt', 'oil', 'yeast'].forEach((key) => {
       const control = parameterControls[key];
       // Nie nadpisuj aktywnego pola podczas wpisywania separatora dziesiętnego.
       if (control && document.activeElement !== control) {
@@ -822,7 +822,7 @@ function pizzaCalculator() {
     const saltInput = numInput({ value: st.salt, label: 'Sól', dec: 2, onInput: (value) => setParameterValue('salt', value) });
     const oilInput = numInput({ value: st.oil, label: 'Oliwa', dec: 2, onInput: (value) => setParameterValue('oil', value) });
     const yeastInput = numInput({ value: st.yeast, label: 'Drożdże procent', dec: 2, onInput: (value) => setParameterValue('yeast', value) });
-    const starterPctInput = numInput({ value: st.starterPct, label: 'Aktywny zakwas procent', placeholder: 'np. 0,65', dec: 2, inputmode: 'decimal', onInput: (value) => setParameterValue('starterPct', value) });
+    const starterPctInput = numInput({ value: st.starterPct, label: 'Zakwas macierzysty procent mąki', placeholder: 'np. 0,65', dec: 2, inputmode: 'decimal', onInput: (value) => setParameterValue('starterPct', value) });
     parameterControls.starterPct = starterPctInput;
     parameterControls.salt = saltInput;
     parameterControls.oil = oilInput;
@@ -904,24 +904,7 @@ function pizzaCalculator() {
         st.leavenType === 'starter'
           ? h('div', { class: 'stack' },
             field('Aktywny zakwas (% całkowitej mąki)', starterPctInput),
-            field('Woda do dokarmienia zakwasu (g)', numInput({ value: st.starterWaterGrams == null ? compute().starterWater : st.starterWaterGrams, label: 'Woda do zakwasu w gramach', dec: 1, onInput: (value, input) => {
-              // Przecinek wpisywany jako osobny znak daje chwilowo null.
-              // Nie zamieniaj wtedy trwającej edycji na zero.
-              if (value == null) {
-                if (input.value.trim() !== '') return;
-                st.starterWaterGrams = null;
-              } else {
-                st.starterWaterGrams = Math.max(0, value);
-              }
-              st.autoOverrides = { ...st.autoOverrides, starterPct: true };
-              const current = compute();
-              if (current.flour > 0) st.starterPct = current.starter / current.flour * 100;
-              if (parameterControls.starterPct && document.activeElement !== parameterControls.starterPct) {
-                parameterControls.starterPct.value = String(st.starterPct);
-              }
-              if (refreshFlourBlendEditor) refreshFlourBlendEditor(); save(); paintOut();
-            } })),
-            h('p', { class: 'muted small' }, 'Automat dobiera ilość aktywnego zakwasu z czasu i temperatury fermentacji. Proporcja dokarmienia: zakwas macierzysty : świeża mąka : woda = 1:1:2. Wartość procentowa oznacza masę gotowego, aktywnego zakwasu względem całkowitej mąki. Ręczna zmiana wody do dokarmienia nadpisuje tę sugestię. Mąka i woda wniesione przez zakwas są odejmowane od porcji do głównego ciasta.'))
+            h('p', { class: 'muted small' }, 'Wpisujesz procent zakwasu macierzystego o 100% hydracji względem całkowitej mąki (maks. 1%). Dokarmienie 1:1:2: na 1 część zakwasu macierzystego dodaj 1 część świeżej mąki i 2 części wody. Kalkulator rozdziela składniki do dzieży i dokarmienia, uwzględniając mąkę oraz wodę wniesione przez zakwas macierzysty.')
           : h('div', { class: 'row gap' },
             col(field('Rodzaj drożdży', selectEl(Object.entries(YEAST_TYPES).map(([key, value]) => [key, value.label]), st.yeastType, (value) => {
               st.yeastType = value; syncAutoParameters(); save(); build(); paintOut(); paintSuggestion();
@@ -934,15 +917,12 @@ function pizzaCalculator() {
 
   ready.then(async () => {
     const persisted = await legacySavedState;
-    if (persisted && !persisted.starterPctModel && Number.isFinite(Number(persisted.starterPct))) {
-      // W poprzednim modelu procent oznaczał ilość zakwasu macierzystego,
-      // a teraz oznacza gotowy, aktywny levain 1:1:2 (masa = 4 × dawny seed).
-      st.starterPct = Math.min(35, Math.max(0, Number(persisted.starterPct) * 4));
-      st.starterPctModel = 'active';
-      if (st.starterWaterGrams != null) {
-        const current = compute();
-        if (current.flour > 0) st.starterPct = current.starter / current.flour * 100;
-      }
+    if (persisted && persisted.starterPctModel === 'active' && Number.isFinite(Number(persisted.starterPct))) {
+      // Zachowaj tę samą masę gotowego levainu po powrocie do dawnej
+      // definicji: procent zakwasu macierzystego (seed) = active / 4.
+      st.starterPct = Math.min(1, Math.max(0, Number(persisted.starterPct) / 4));
+      st.starterPctModel = 'mother';
+      st.starterWaterGrams = null;
       save();
     }
     if (persisted && persisted.calcMode === 'hybrid' &&
