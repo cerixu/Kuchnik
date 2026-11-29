@@ -96,7 +96,7 @@ function pizzaCalculator() {
   const { st, save, ready } = memo('pizza', {
     mode: 'balls', flour: 7500, flourType: 'pizzeria-blue', flourBlend: null,
     balls: 4, ballWeight: 250, hydration: 65, salt: 3, oil: 0, yeast: 0.2,
-    yeastType: 'fresh', leavenType: 'yeast', starterPct: 0.65, starterPctModel: 'mother', starterWaterGrams: null, style: 'neapolitan', calcMode: 'hybrid', autoOverrides: {}, blendMode: 'auto', temp: 20, hours: 24,
+    yeastType: 'fresh', leavenType: 'yeast', starterPct: 0.65, starterPctModel: 'mother-v2', starterWaterGrams: null, style: 'neapolitan', calcMode: 'hybrid', autoOverrides: {}, blendMode: 'auto', temp: 20, hours: 24,
     fermentationMode: 'single', roomHours: 7, roomTemp: 20, fridgeTemp: 4,
   });
   const out = h('div', { class: 'results' });
@@ -915,13 +915,23 @@ function pizzaCalculator() {
 
   ready.then(async () => {
     const persisted = await legacySavedState;
-    if (persisted && persisted.starterPctModel === 'active' && Number.isFinite(Number(persisted.starterPct))) {
-      // Zachowaj tę samą masę gotowego levainu po powrocie do dawnej
-      // definicji: procent zakwasu macierzystego (seed) = active / 4.
-      st.starterPct = Math.min(1, Math.max(0, Number(persisted.starterPct) / 4));
-      st.starterPctModel = 'mother';
-      st.starterWaterGrams = null;
-      save();
+    if (persisted && Number.isFinite(Number(persisted.starterPct))) {
+      const savedPct = Number(persisted.starterPct);
+      if (persisted.starterPctModel === 'active') {
+        // Poprzednia wersja zmieniła etykietę/model, ale użytkownik wpisywał
+        // procent zakwasu macierzystego. Zachowaj wpisaną wartość 1:1.
+        st.starterPct = Math.min(1, Math.max(0, savedPct));
+        st.starterPctModel = 'mother-v2';
+        st.starterWaterGrams = null;
+        save();
+      } else if (persisted.starterPctModel === 'mother') {
+        // Napraw dane zapisane przez błędną migrację /4 w wersji 1.5.27.
+        // Jej wynik był zawsze czterokrotnie mniejszy od wpisanego procentu.
+        st.starterPct = Math.min(1, Math.max(0, savedPct <= 0.25 ? savedPct * 4 : savedPct));
+        st.starterPctModel = 'mother-v2';
+        st.starterWaterGrams = null;
+        save();
+      }
     }
     if (persisted && persisted.calcMode === 'hybrid' &&
         !Object.prototype.hasOwnProperty.call(persisted, 'autoOverrides')) {
