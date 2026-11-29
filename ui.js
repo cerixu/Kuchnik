@@ -396,7 +396,19 @@ export function numInput({ value = null, onInput, placeholder = '', label, dec =
   el.addEventListener('input', () => {
     const n = parseNum(el.value);
     el.classList.toggle('invalid', el.value.trim() !== '' && n == null);
+    // Nie formatuj ani nie podmieniaj wartości w trakcie pisania.
+    // iOS wysyła separator jako osobny znak (","), a normalizacja
+    // "0," do "0" kasuje separator przed wpisaniem kolejnej cyfry.
     if (onInput) onInput(n, el);
+  });
+  el.addEventListener('blur', () => {
+    const n = parseNum(el.value);
+    if (n != null) {
+      el.value = fmtNum(n, dec);
+      el.classList.remove('invalid');
+    } else if (el.value.trim() === '') {
+      el.classList.remove('invalid');
+    }
   });
   el.addEventListener('focus', () => setTimeout(() => { try { el.select(); } catch (_) { /* */ } }, 0));
   return el;
