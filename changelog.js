@@ -3,6 +3,16 @@
    z Zaruok-App. Każde wydanie powinno mieć własny wpis.
    ========================================================================== */
 export const CHANGELOG = Object.freeze({
+  '1.5.26': Object.freeze({
+    intro: 'ŻARŁOK 1.5.26 — poprawione wpisywanie liczb dziesiętnych i bilans zakwasu.',
+    items: [
+      'Pole procentu aktywnego zakwasu używa klawiatury dziesiętnej iOS z przecinkiem.',
+      'Wartość pola nie jest nadpisywana podczas wpisywania, więc separator dziesiętny nie znika po pierwszym znaku.',
+      'Wyniki aktualizują się na żywo, a formatowanie liczby następuje dopiero po opuszczeniu pola.',
+      'Ręczna edycja wody do dokarmienia nie zeruje się przy chwilowo niekompletnym wpisie.'
+    ],
+    footer: 'Obsługiwane są przecinek i kropka; bilans mąki i wody zakwasu pozostaje liczony od całkowitej receptury.'
+  }),
   '1.5.25': Object.freeze({
     intro: 'ŻARŁOK 1.5.25 — klawiatura dziesiętna iOS.',
     items: ['Pole procentu aktywnego zakwasu otwiera pełną klawiaturę tekstową, aby kropka była dostępna także w polskim układzie iOS.', 'Pozostałe pola liczbowe zachowują klawiaturę dziesiętną.'],

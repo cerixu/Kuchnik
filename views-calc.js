@@ -358,7 +358,10 @@ function pizzaCalculator() {
   function syncParameterControls() {
     ['hydration', 'salt', 'oil', 'yeast', 'starterPct'].forEach((key) => {
       const control = parameterControls[key];
-      if (control) control.value = String(st[key] == null ? '' : st[key]);
+      // Nie nadpisuj aktywnego pola podczas wpisywania separatora dziesiętnego.
+      if (control && document.activeElement !== control) {
+        control.value = String(st[key] == null ? '' : st[key]);
+      }
     });
     if (parameterControls.hydrationRange) parameterControls.hydrationRange.value = String(Math.min(85, Math.max(50, Number(st.hydration) || 50)));
   }
@@ -819,7 +822,7 @@ function pizzaCalculator() {
     const saltInput = numInput({ value: st.salt, label: 'Sól', dec: 2, onInput: (value) => setParameterValue('salt', value) });
     const oilInput = numInput({ value: st.oil, label: 'Oliwa', dec: 2, onInput: (value) => setParameterValue('oil', value) });
     const yeastInput = numInput({ value: st.yeast, label: 'Drożdże procent', dec: 2, onInput: (value) => setParameterValue('yeast', value) });
-    const starterPctInput = numInput({ value: st.starterPct, label: 'Aktywny zakwas procent', placeholder: 'np. 0.65', dec: 2, inputmode: 'text', onInput: (value) => setParameterValue('starterPct', value) });
+    const starterPctInput = numInput({ value: st.starterPct, label: 'Aktywny zakwas procent', placeholder: 'np. 0,65', dec: 2, inputmode: 'decimal', onInput: (value) => setParameterValue('starterPct', value) });
     parameterControls.starterPct = starterPctInput;
     parameterControls.salt = saltInput;
     parameterControls.oil = oilInput;
@@ -901,12 +904,21 @@ function pizzaCalculator() {
         st.leavenType === 'starter'
           ? h('div', { class: 'stack' },
             field('Aktywny zakwas (% całkowitej mąki)', starterPctInput),
-            field('Woda do dokarmienia zakwasu (g)', numInput({ value: st.starterWaterGrams == null ? compute().starterWater : st.starterWaterGrams, label: 'Woda do zakwasu w gramach', dec: 1, onInput: (value) => {
-              st.starterWaterGrams = Math.max(0, Number(value) || 0);
+            field('Woda do dokarmienia zakwasu (g)', numInput({ value: st.starterWaterGrams == null ? compute().starterWater : st.starterWaterGrams, label: 'Woda do zakwasu w gramach', dec: 1, onInput: (value, input) => {
+              // Przecinek wpisywany jako osobny znak daje chwilowo null.
+              // Nie zamieniaj wtedy trwającej edycji na zero.
+              if (value == null) {
+                if (input.value.trim() !== '') return;
+                st.starterWaterGrams = null;
+              } else {
+                st.starterWaterGrams = Math.max(0, value);
+              }
               st.autoOverrides = { ...st.autoOverrides, starterPct: true };
               const current = compute();
               if (current.flour > 0) st.starterPct = current.starter / current.flour * 100;
-              if (parameterControls.starterPct) parameterControls.starterPct.value = String(st.starterPct);
+              if (parameterControls.starterPct && document.activeElement !== parameterControls.starterPct) {
+                parameterControls.starterPct.value = String(st.starterPct);
+              }
               if (refreshFlourBlendEditor) refreshFlourBlendEditor(); save(); paintOut();
             } })),
             h('p', { class: 'muted small' }, 'Automat dobiera ilość aktywnego zakwasu z czasu i temperatury fermentacji. Proporcja dokarmienia: zakwas macierzysty : świeża mąka : woda = 1:1:2. Wartość procentowa oznacza masę gotowego, aktywnego zakwasu względem całkowitej mąki. Ręczna zmiana wody do dokarmienia nadpisuje tę sugestię. Mąka i woda wniesione przez zakwas są odejmowane od porcji do głównego ciasta.'))
