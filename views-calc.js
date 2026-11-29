@@ -369,12 +369,10 @@ function pizzaCalculator() {
   function syncAutoParameters() {
     if (st.calcMode !== 'auto' && st.calcMode !== 'hybrid') return;
     const p = autoParameters();
-    ['hydration', 'salt', 'oil', 'yeast', 'starterPct'].forEach((key) => {
+    ['hydration', 'salt', 'oil', 'yeast'].forEach((key) => {
       if (key === 'yeast' && st.leavenType === 'starter') return;
-      if (key === 'starterPct' && st.leavenType !== 'starter') return;
       if (st.calcMode === 'auto' || !st.autoOverrides[key]) {
-        st[key] = (key === 'yeast' || key === 'starterPct') ? Math.round(p[key] * 100) / 100 : Math.round(p[key] * 10) / 10;
-        if (key === 'starterPct') st.starterWaterGrams = null;
+        st[key] = key === 'yeast' ? Math.round(p[key] * 100) / 100 : Math.round(p[key] * 10) / 10;
       }
     });
     syncParameterControls();
