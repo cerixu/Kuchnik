@@ -135,9 +135,8 @@ const nonNegativeNumber = (value) => {
  * Obliczenia od ilości mąki. Zakwas macierzysty (100% hydracji) jest
  * dokarmiany w proporcji wagowej 1:1:2; jego mąka i woda wliczają się
  * do docelowej hydracji i całkowitej masy ciasta.
- * starter = procent AKTYWNEGO zakwasu 1:1:2 względem całkowitej mąki.
- * Przy zakwasie macierzystym 100% hydracji i dokarmieniu 1:1:2:
- * aktywny zakwas ma 166,7% hydracji; jego mąka i woda są bilansowane osobno.
+ * starter = procent masy zakwasu macierzystego (100% hydracji) względem całkowitej mąki.
+ * Dokarmienie 1:1:2 daje łącznie 4 części gotowego, aktywnego zakwasu.
  */
 /**
  * Pełny bilans piekarski. flour/water oznaczają wartości CAŁKOWITE receptury,
@@ -153,27 +152,27 @@ export function pizzaCalcFromFlour({ flour, hydration = 0, salt = 0, oil = 0, ye
   const s = nonNegativeNumber(salt);
   const o = nonNegativeNumber(oil);
   const y = nonNegativeNumber(yeast);
-  // starter oznacza procent gotowego, aktywnego zakwasu 1:1:2 względem
-  // całkowitej mąki. Zakwas: mąka: woda = 1:1:2, więc masa levainu = 2 × feedWater.
-  const starterPct = Math.min(40, nonNegativeNumber(starter));
+  // starter oznacza procent masy zakwasu macierzystego (100% hydracji)
+  // względem całkowitej mąki. Maksymalna dawka seed: 1%.
+  const seedPct = Math.min(1, nonNegativeNumber(starter));
   const water = f * h / 100;
   const saltAmount = f * s / 100;
   const oilAmount = f * o / 100;
   const yeastAmount = f * y / 100;
   const starterWater = starterWaterInput != null && Number.isFinite(Number(starterWaterInput))
     ? nonNegativeNumber(starterWaterInput)
-    : f * starterPct / 100 / 2;
-  // Starter macierzysty ma 100% hydracji, więc jego masa wnosi po połowie
-  // mąki i wody. Dokarmienie ma proporcję starter:mąka:woda = 1:1:2.
+    : f * seedPct / 100 * 2;
+  // Zakwas macierzysty 100% hydracji: połowa masy to mąka, połowa woda.
+  // Dokarmienie 1:1:2 dodaje seedPct mąki i 2 × seedPct wody.
   const starterSeed = starterWater / 2;
   const starterFlour = starterSeed;
   const starterMotherFlour = starterSeed / 2;
   const starterMotherWater = starterSeed / 2;
   const starterTotal = starterSeed * 4;
-  const starterFlourContribution = starterFlour + starterMotherFlour;
-  const starterWaterContribution = starterWater + starterMotherWater;
-  const doughFlour = f - starterFlour - starterMotherFlour;
-  const doughWater = water - starterWater - starterMotherWater;
+  const starterFlourContribution = starterSeed * 1.5;
+  const starterWaterContribution = starterSeed * 2.5;
+  const doughFlour = f - starterFlourContribution;
+  const doughWater = water - starterWaterContribution;
   const total = f + water + saltAmount + oilAmount + yeastAmount;
   const pctSum = 100 + h + s + o + y;
   const weight = nonNegativeNumber(ballWeight);
