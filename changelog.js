@@ -3,6 +3,14 @@
    z Zaruok-App. Każde wydanie powinno mieć własny wpis.
    ========================================================================== */
 export const CHANGELOG = Object.freeze({
+  '1.5.29': Object.freeze({
+    intro: 'ŻARŁOK 1.5.29 — poprawka błędu uruchamiania kalkulatora.',
+    items: [
+      'Naprawiono brakujący nawias w widoku kalkulatora pizzy i zakwasu.',
+      'Zachowano poprawki obliczeń zakwasu oraz obsługę przecinka dziesiętnego.'
+    ],
+    footer: 'Poprawka krytyczna — aplikacja ponownie może się uruchomić.'
+  }),
   '1.5.28': Object.freeze({
     intro: 'ŻARŁOK 1.5.28 — poprawka migracji dawki zakwasu.',
     items: [
